@@ -18,9 +18,9 @@ export type ProjectData = {
   detail?: string;
 };
 
-/* hovering a row dims its siblings (Section wraps rows in `group/rows`) */
+/* hovering a row dims its siblings, mouse/trackpad only (Section wraps rows in `group/rows`) */
 const ROW =
-  "group flex items-center gap-5 transition-opacity duration-500 group-has-[.group:hover]/rows:opacity-45 hover:opacity-100!";
+  "group flex items-center gap-5 transition-opacity duration-500 pointer-fine:group-has-[.group:hover]/rows:opacity-45 hover:opacity-100!";
 
 /* role row */
 export function RoleItem({ image, role, place, href, period, detail }: RoleData) {
