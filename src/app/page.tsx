@@ -1,172 +1,116 @@
-"use client";
-
-import { useState } from "react";
 import { PROJECTS, CURRENT_ROLES, PREVIOUS_ROLES } from "./data2";
+import ExpandableList from "@/components/expandable-list";
+import LocalTime from "@/components/local-time";
+import FilmThumb from "@/components/film-thumb";
+import CopyEmail from "@/components/copy-email";
+import { RoleItem, ProjectItem } from "@/components/rows";
+import { getLastWatched, getWeather, type Mood } from "@/lib/live";
 
-type ProjectData = {
-  image: string;
-  name: string;
-  description: string;
-  href: string;
-  year: string;
+export const revalidate = 1800; // refresh weather + letterboxd every 30 min
+
+const LINKS = [
+  { label: "github", href: "https://github.com/moeezs" },
+  { label: "linkedin", href: "https://linkedin.com/in/abdulmoeezshaikh" },
+  { label: "instagram", href: "https://instagram.com/abdul_moeez_shaikh" },
+];
+
+/* faint glow from the top + accent color, following mississauga's weather */
+const TINT: Record<Mood, { glow: string; accent?: string }> = {
+  "clear-day": { glow: "rgb(255 196 140 / 0.14)", accent: "#d6bc9c" },
+  "clear-night": { glow: "rgb(120 140 220 / 0.13)", accent: "#b8bcd0" },
+  cloudy: { glow: "rgb(200 200 205 / 0.08)" },
+  fog: { glow: "rgb(220 220 215 / 0.11)" },
+  rain: { glow: "rgb(110 150 200 / 0.14)", accent: "#a8b8c8" },
+  snow: { glow: "rgb(210 225 245 / 0.13)", accent: "#c8d0dc" },
+  storm: { glow: "rgb(150 120 200 / 0.13)", accent: "#b8a8c8" },
 };
 
-type RoleData = {
-  image: string;
-  role: string;
-  place: string;
-  href?: string;
-  period: string;
-};
+/* footer link: underline draws in from the left */
+const FOOTER_LINK =
+  "relative hover:text-foreground transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:bg-current after:origin-left after:scale-x-0 after:transition-transform after:duration-300 hover:after:scale-x-100";
 
-const VISIBLE_DEFAULT = 3;
-
-export default function Home() {
-  const [showAll, setShowAll] = useState(false);
-  const visibleProjects = showAll
-    ? [...PROJECTS].reverse()
-    : [...PROJECTS].reverse().slice(0, VISIBLE_DEFAULT);
-  const [showAllRoles, setShowAllRoles] = useState(false);
-  const visibleRoles = showAllRoles
-    ? PREVIOUS_ROLES
-    : PREVIOUS_ROLES.slice(0, VISIBLE_DEFAULT);
+export default async function Home() {
+  const [weather, film] = await Promise.all([getWeather(), getLastWatched()]);
+  const tint = weather && TINT[weather.mood];
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex items-center py-10 md:py-12 md:text-[114%]">
-      <main className="w-full max-w-lg px-8 mx-auto md:max-w-xl md:px-10">
+    <div
+      style={tint ? ({ "--glow": tint.glow, "--accent": tint.accent } as React.CSSProperties) : undefined}
+      className="min-h-screen bg-background text-foreground flex items-center py-10 md:py-12 md:text-[114%] before:fixed before:inset-0 before:pointer-events-none before:bg-[radial-gradient(ellipse_100%_65%_at_50%_-15%,var(--glow,transparent),transparent_70%)]"
+    >
+      <main className="relative w-full max-w-lg px-8 mx-auto md:max-w-xl md:px-10">
         {/* intro */}
-        <div className="mb-5 md:mb-7">
-          <h1 className="text-xl font-medium text-foreground">
-            moeez
-          </h1>
-          <p className="text-sm text-muted mt-1">software engineer</p>
+        <div className="mb-5 md:mb-7 flex items-end justify-between gap-4">
+          <div>
+            <Name />
+            <p className="text-sm text-muted mt-1">software engineer</p>
+          </div>
+          <div className="flex items-end gap-3">
+            <LocalTime weather={weather} />
+            {film && <FilmThumb film={film} />}
+          </div>
         </div>
 
-        {/* currently */}
         <Section title="currently">
-          {CURRENT_ROLES.map((r, i, arr) => (
-            <RoleItem key={r.place} {...r} isLast={i === arr.length - 1} />
-          ))}
+          <ExpandableList limit={Infinity}>
+            {CURRENT_ROLES.map((r) => <RoleItem key={r.place} {...r} />)}
+          </ExpandableList>
         </Section>
 
-        {/* previously */}
         <Section title="previously">
-          {visibleRoles.map((r, i, arr) => (
-            <RoleItem key={r.place} {...r} isLast={i === arr.length - 1} />
-          ))}
-          {PREVIOUS_ROLES.length > VISIBLE_DEFAULT && (
-            <button
-              onClick={() => setShowAllRoles((v) => !v)}
-              className="mt-3 text-xs text-muted hover:text-foreground transition-colors cursor-pointer"
-            >
-              {showAllRoles
-                ? "show less"
-                : `+ ${PREVIOUS_ROLES.length - VISIBLE_DEFAULT} more`}
-            </button>
-          )}
+          <ExpandableList>
+            {PREVIOUS_ROLES.map((r) => <RoleItem key={r.place} {...r} />)}
+          </ExpandableList>
         </Section>
 
-        {/* projects */}
         <Section title="projects">
-          {visibleProjects.map((p, i, arr) => (
-            <ProjectItem key={p.name} {...p} isLast={i === arr.length - 1} />
-          ))}
-          {PROJECTS.length > VISIBLE_DEFAULT && (
-            <button
-              onClick={() => setShowAll((v) => !v)}
-              className="mt-3 text-xs text-muted hover:text-foreground transition-colors cursor-pointer"
-            >
-              {showAll
-                ? "show less"
-                : `+ ${PROJECTS.length - VISIBLE_DEFAULT} more`}
-            </button>
-          )}
+          <ExpandableList>
+            {[...PROJECTS].reverse().map((p) => <ProjectItem key={p.name} {...p} />)}
+          </ExpandableList>
         </Section>
 
         {/* footer */}
         <div className="pt-3 border-t border-subtle/30 flex items-center gap-5 text-xs text-muted">
-          <a href="https://github.com/moeezs" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">github</a>
-          <a href="https://linkedin.com/in/abdulmoeezshaikh" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">linkedin</a>
-          <a href="https://instagram.com/abdul_moeez_shaikh" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">instagram</a>
-          <a href="mailto:shaika97@mcmaster.ca" className="hover:text-foreground transition-colors">email</a>
+          {LINKS.map((l) => (
+            <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>
+              {l.label}
+            </a>
+          ))}
+          <CopyEmail email="shaika97@mcmaster.ca" className={FOOTER_LINK} />
         </div>
       </main>
     </div>
   );
 }
 
-/* section wrapper  */
-function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+/* section wrapper */
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mb-3 md:mb-5">
-      <p className="text-xs text-muted mb-2 md:mb-3 font-medium">
-        {title}
-      </p>
-      <div className="pl-3 border-l border-subtle/40">
-        {children}
-      </div>
+      <p className="text-xs text-muted mb-2 md:mb-3 font-medium">{title}</p>
+      <div className="group/rows pl-3 border-l border-subtle/40">{children}</div>
     </div>
   );
 }
 
-/* role row */
-function RoleItem({ image, role, place, href, period, isLast }: RoleData & { isLast?: boolean }) {
-  const content = (
-    <div className={`flex items-center gap-5${isLast ? "" : " mb-2"}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={image}
-        alt={place}
-        className="w-6 h-6 rounded-sm object-cover shrink-0"
-      />
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-sm text-foreground">{place}</span>
-          <span className="text-xs text-subtle shrink-0">{period}</span>
-        </div>
-        <span className="text-xs text-muted line-clamp-1" style={{lineHeight: "1.2"}}>{role}</span>
-      </div>
-    </div>
-  );
-  return href ? (
-    <a href={href} target="_blank" rel="noopener noreferrer">
-      {content}
-    </a>
-  ) : (
-    content
-  );
-}
-
-/* project row */
-function ProjectItem({ image, name, description, href, year, isLast }: ProjectData & { isLast?: boolean }) {
+/* "moeez" -> "abdul moeez shaikh" on hover/focus; the underline stretches with it */
+function Name() {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`group flex items-center gap-5${isLast ? "" : " mb-2"}`}
+    <h1
+      tabIndex={0}
+      className="group/name relative w-fit cursor-default text-xl font-medium text-foreground outline-none after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:bg-subtle/60 after:transition-colors after:duration-500 hover:after:bg-muted focus:after:bg-muted"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={image}
-        alt={name}
-        className="w-6 h-6 rounded-sm object-cover shrink-0"
-      />
-      <div className="flex-1 min-w-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-sm text-foreground group-hover:text-accent transition-colors">
-            {name}
-          </span>
-          <span className="text-xs text-subtle shrink-0">{year}</span>
-        </div>
-        <span className="text-xs text-muted line-clamp-1" style={{lineHeight: "1.2"}}>{description}</span>
-      </div>
-    </a>
+      <Reveal>abdul&nbsp;</Reveal>
+      moeez
+      <Reveal>&nbsp;shaikh</Reveal>
+    </h1>
+  );
+}
+
+function Reveal({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-grid grid-cols-[0fr] opacity-0 blur-[2px] transition-[grid-template-columns,opacity,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/name:grid-cols-[1fr] group-hover/name:opacity-100 group-hover/name:blur-none group-focus/name:grid-cols-[1fr] group-focus/name:opacity-100 group-focus/name:blur-none">
+      <span className="overflow-hidden whitespace-nowrap">{children}</span>
+    </span>
   );
 }
