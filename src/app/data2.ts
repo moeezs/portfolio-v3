@@ -108,11 +108,11 @@ export const PROJECTS = [
 
 export const CURRENT_ROLES = [
   {
-    image: "/roles/boundless.png",
-    role: "swe intern",
-    place: "boundless ai",
-    href: "https://www.getboundless.ai",
-    period: "now"
+    image: "/roles/clio.png",
+    role: "incoming swe intern",
+    place: "clio",
+    href: "https://www.clio.com",
+    period: "2027"
   },
   { 
     image: "/roles/mcmaster.png", 
@@ -123,7 +123,7 @@ export const CURRENT_ROLES = [
   },
   {
     image: "/roles/deltahacks.png",
-    role: "technical exec",
+    role: "technical vp",
     place: "deltahacks",
     href: "https://www.deltahacks.com",
     period: "now"
@@ -131,6 +131,20 @@ export const CURRENT_ROLES = [
 ];
 
 export const PREVIOUS_ROLES = [
+  {
+    image: "/roles/boundless.png",
+    role: "swe intern",
+    place: "boundless ai",
+    href: "https://www.getboundless.ai",
+    period: "2026"
+  },
+  {
+    image: "/roles/workplace-edge.png",
+    role: "swe intern",
+    place: "my workplace edge",
+    href: "https://www.myworkplaceedge.com/",
+    period: "2026"
+  },
     {
     image: "/roles/pareon.png",
     role: "swe intern",
@@ -140,7 +154,7 @@ export const PREVIOUS_ROLES = [
   },
   { 
     image: "/roles/droneclub.png", 
-    role: "software", 
+    role: "software member", 
     place: "mcmaster drone club", 
     href: "https://macdrones.ca", 
     period: "2025 — 26" 

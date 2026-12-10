@@ -26,6 +26,10 @@ export default function Home() {
   const visibleProjects = showAll
     ? [...PROJECTS].reverse()
     : [...PROJECTS].reverse().slice(0, VISIBLE_DEFAULT);
+  const [showAllRoles, setShowAllRoles] = useState(false);
+  const visibleRoles = showAllRoles
+    ? PREVIOUS_ROLES
+    : PREVIOUS_ROLES.slice(0, VISIBLE_DEFAULT);
 
   return (
     <div className="min-h-screen bg-background text-foreground flex items-center py-10 md:py-12 md:text-[114%]">
@@ -47,9 +51,19 @@ export default function Home() {
 
         {/* previously */}
         <Section title="previously">
-          {PREVIOUS_ROLES.map((r, i, arr) => (
+          {visibleRoles.map((r, i, arr) => (
             <RoleItem key={r.place} {...r} isLast={i === arr.length - 1} />
           ))}
+          {PREVIOUS_ROLES.length > VISIBLE_DEFAULT && (
+            <button
+              onClick={() => setShowAllRoles((v) => !v)}
+              className="mt-3 text-xs text-muted hover:text-foreground transition-colors cursor-pointer"
+            >
+              {showAllRoles
+                ? "show less"
+                : `+ ${PREVIOUS_ROLES.length - VISIBLE_DEFAULT} more`}
+            </button>
+          )}
         </Section>
 
         {/* projects */}
