@@ -107,7 +107,7 @@ export const PROJECTS = [
     image: "/projects/texit.png",
     name: "texit",
     description: "ai-powered latex editor with real-time rendering",
-    href: "https://texit.vercel.app/",
+    href: "https://texit.moeezs.com/",
     year: "2026",
     detail: "classmates use it to typeset their assignments"
   },
@@ -115,7 +115,7 @@ export const PROJECTS = [
     image: "/projects/kendall.png",
     name: "kendall",
     description: "local personal ai agent that sorts files, create files, and chat with them.",
-    href: "https://github.com/moeezs/kendall",
+    href: "https://kendall.moeezs.com/",
     year: "2026",
     detail: "rust + tauri, searches 5,000+ files offline"
   }
